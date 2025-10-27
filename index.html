@@ -1,25 +1,24 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MCP Server Portal</title>
+    <title>MCP Server Catalog</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            color-scheme: light dark;
-            --bg: #0f172a;
-            --bg-alt: #111c32;
-            --accent: #38bdf8;
-            --accent-soft: rgba(56, 189, 248, 0.15);
-            --text: #e2e8f0;
-            --text-muted: #94a3b8;
-            --border: rgba(148, 163, 184, 0.2);
-            --card-bg: rgba(15, 23, 42, 0.75);
-            --shadow: 0 18px 35px rgba(15, 23, 42, 0.45);
+            color-scheme: light;
             font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --surface-subtle: #f9fbff;
+            --text: #0f172a;
+            --muted: #56627a;
+            --border: #d8deeb;
+            --accent: #2563eb;
+            --accent-soft: rgba(37, 99, 235, 0.12);
         }
 
         * {
@@ -29,37 +28,28 @@
         body {
             margin: 0;
             min-height: 100vh;
-            background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.15), transparent 55%),
-                        radial-gradient(circle at bottom right, rgba(129, 140, 248, 0.1), transparent 50%),
-                        var(--bg);
+            background: linear-gradient(180deg, #f2f5fb 0%, #eef2fb 40%, #e9eef9 100%);
             color: var(--text);
         }
 
         header {
-            padding: 3.5rem 1.5rem 2rem;
+            padding: 4rem 1.5rem 2.5rem;
             text-align: center;
             max-width: 960px;
             margin: 0 auto;
         }
 
         header h1 {
-            font-size: clamp(2.5rem, 4vw, 3.2rem);
             margin: 0;
-            letter-spacing: -0.04em;
+            font-size: clamp(2.4rem, 4vw, 3rem);
+            letter-spacing: -0.02em;
         }
 
         header p {
-            margin: 1rem auto 0;
-            color: var(--text-muted);
+            margin: 1.1rem auto 0;
+            color: var(--muted);
             max-width: 640px;
-            font-size: 1.05rem;
-            line-height: 1.6;
-        }
-
-        .search-wrapper {
-            margin: 2.5rem auto 0;
-            position: relative;
-            max-width: 720px;
+            line-height: 1.7;
         }
 
         .sr-only {
@@ -74,395 +64,587 @@
             border: 0;
         }
 
-        .search-wrapper input {
+        main {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 0 1.5rem 4rem;
+        }
+
+        .search-hero {
+            display: flex;
+            justify-content: center;
+            padding-bottom: 3rem;
+        }
+
+        .search-inner {
+            position: relative;
+            width: min(720px, 100%);
+        }
+
+        .search-inner input {
             width: 100%;
-            padding: 1rem 3rem 1rem 1.1rem;
+            padding: 1.1rem 3.5rem 1.1rem 1.4rem;
             border-radius: 999px;
-            border: 1px solid var(--border);
-            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid transparent;
+            background: var(--surface);
+            box-shadow: 0 25px 45px -30px rgba(15, 23, 42, 0.45);
+            font-size: 1.05rem;
             color: inherit;
-            font-size: 1rem;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
         }
 
-        .search-wrapper input:focus {
+        .search-inner input:focus {
             outline: none;
-            border-color: rgba(56, 189, 248, 0.7);
-            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-soft);
         }
 
-        .search-wrapper svg {
+        .search-inner svg {
             position: absolute;
-            right: 1rem;
+            right: 1.4rem;
             top: 50%;
             transform: translateY(-50%);
-            width: 1.25rem;
-            height: 1.25rem;
-            stroke: var(--text-muted);
+            width: 1.3rem;
+            height: 1.3rem;
+            stroke: var(--muted);
         }
 
-        main {
+        .catalog {
             display: grid;
-            grid-template-columns: minmax(260px, 280px) 1fr;
-            gap: 2rem;
-            padding: 2rem clamp(1rem, 3vw, 3rem) 3rem;
-            max-width: 1200px;
-            margin: 0 auto;
+            grid-template-columns: 280px 1fr;
+            gap: clamp(1.5rem, 4vw, 2.5rem);
+            align-items: start;
         }
 
-        aside {
-            background: var(--card-bg);
-            border-radius: 1.25rem;
-            border: 1px solid var(--border);
-            padding: 1.75rem;
+        .filters-panel {
             position: sticky;
-            top: 2rem;
-            height: fit-content;
-            box-shadow: var(--shadow);
+            top: 1.5rem;
+            align-self: start;
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+            padding: 1.75rem;
+            border-radius: 1.5rem;
+            background: var(--surface);
+            border: 1px solid rgba(216, 222, 235, 0.8);
+            box-shadow: 0 25px 50px -40px rgba(15, 23, 42, 0.55);
         }
 
-        .filter-group + .filter-group {
-            margin-top: 2rem;
+        .filters-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
-        .filter-group h2 {
+        .filters-header h2 {
+            margin: 0;
             font-size: 0.95rem;
+            letter-spacing: 0.16em;
             text-transform: uppercase;
-            letter-spacing: 0.14em;
-            color: var(--text-muted);
-            margin: 0 0 1rem;
+            color: var(--muted);
+        }
+
+        .filter-group {
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        .filter-group > span {
+            font-size: 0.85rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .chip-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
         }
 
         .chip {
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            padding: 0.55rem 0.85rem;
-            margin: 0.25rem 0.35rem 0 0;
+            gap: 0.4rem;
+            padding: 0.45rem 0.9rem;
             border-radius: 999px;
             border: 1px solid var(--border);
-            background: rgba(30, 41, 59, 0.75);
+            background: var(--surface-subtle);
             color: inherit;
             font-size: 0.9rem;
             cursor: pointer;
-            transition: all 0.2s ease;
+            user-select: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
         }
 
-        .chip input {
-            display: none;
+        .chip[data-value="all"] {
+            font-weight: 500;
         }
 
         .chip.active {
-            border-color: rgba(56, 189, 248, 0.7);
-            background: var(--accent-soft);
+            border-color: var(--accent);
+            background: rgba(37, 99, 235, 0.12);
             color: var(--accent);
+        }
+
+        .range-filter {
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        .range-filter label {
+            font-size: 0.85rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .range-filter input[type="range"] {
+            accent-color: var(--accent);
+        }
+
+        .range-filter span {
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .catalog-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .results-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .results-header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .sort-select {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.6rem 1.1rem;
+            font-size: 0.95rem;
+            color: inherit;
         }
 
         .results {
             display: grid;
-            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.75rem;
         }
 
         .card {
-            background: var(--card-bg);
-            border-radius: 1.5rem;
-            border: 1px solid var(--border);
-            padding: 1.8rem;
-            box-shadow: var(--shadow);
-            transition: transform 0.2s ease, border-color 0.2s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(56, 189, 248, 0.5);
+            background: var(--surface);
+            border-radius: 1.75rem;
+            padding: 1.75rem;
+            border: 1px solid rgba(216, 222, 235, 0.65);
+            box-shadow: 0 30px 60px -35px rgba(15, 23, 42, 0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
         }
 
         .card-header {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             gap: 1rem;
         }
 
-        .card h3 {
-            margin: 0;
-            font-size: 1.4rem;
+        .avatar {
+            flex-shrink: 0;
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(56, 189, 248, 0.18));
+            display: grid;
+            place-items: center;
+            font-weight: 600;
+            color: var(--accent);
         }
 
-        .badge {
-            padding: 0.35rem 0.75rem;
-            border-radius: 999px;
-            font-size: 0.85rem;
-            background: rgba(56, 189, 248, 0.2);
-            color: var(--accent);
-            border: 1px solid rgba(56, 189, 248, 0.35);
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            letter-spacing: -0.01em;
         }
 
         .card p {
-            margin: 0.9rem 0 1.2rem;
-            color: var(--text-muted);
-            line-height: 1.6;
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.65;
         }
 
         .meta {
             display: flex;
             flex-wrap: wrap;
             gap: 0.6rem;
-            margin-bottom: 1.2rem;
         }
 
         .meta span {
             font-size: 0.85rem;
-            padding: 0.35rem 0.65rem;
-            border-radius: 0.75rem;
-            border: 1px solid var(--border);
-            background: rgba(15, 23, 42, 0.65);
+            padding: 0.35rem 0.7rem;
+            border-radius: 0.7rem;
+            background: var(--surface-subtle);
+            border: 1px solid rgba(216, 222, 235, 0.7);
         }
 
-        .card a {
-            display: inline-flex;
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 0.4rem;
-            color: var(--accent);
-            font-weight: 600;
+            gap: 0.75rem;
+            margin-top: auto;
+        }
+
+        .card-footer small {
+            color: var(--muted);
+        }
+
+        .card-footer a {
+            padding: 0.6rem 1.3rem;
+            border-radius: 999px;
             text-decoration: none;
-            letter-spacing: 0.01em;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #2563eb, #60a5fa);
+            box-shadow: 0 10px 20px -12px rgba(37, 99, 235, 0.65);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .card a svg {
-            width: 1rem;
-            height: 1rem;
-            stroke: currentColor;
-            transition: transform 0.2s ease;
-        }
-
-        .card a:hover svg {
-            transform: translateX(4px);
+        .card-footer a:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 35px -15px rgba(37, 99, 235, 0.75);
         }
 
         .empty-state {
+            grid-column: 1 / -1;
             text-align: center;
-            padding: 3rem;
+            padding: 3rem 1rem;
             border-radius: 1.5rem;
-            border: 1px dashed rgba(148, 163, 184, 0.25);
-            color: var(--text-muted);
-            background: rgba(15, 23, 42, 0.4);
+            border: 1px dashed var(--border);
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.75);
         }
 
         footer {
             text-align: center;
             padding: 3rem 1rem 4rem;
-            color: var(--text-muted);
+            color: var(--muted);
             font-size: 0.9rem;
         }
 
-        @media (max-width: 960px) {
-            main {
+        @media (max-width: 1024px) {
+            .catalog {
                 grid-template-columns: 1fr;
             }
 
-            aside {
+            .filters-panel {
                 position: static;
-                order: -1;
             }
         }
 
         @media (max-width: 640px) {
             header {
-                padding: 2.5rem 1.2rem 1.5rem;
-            }
-
-            .search-wrapper {
-                margin-top: 1.75rem;
-            }
-
-            main {
-                padding: 1.5rem;
+                padding-top: 3.25rem;
             }
 
             .card {
-                padding: 1.5rem;
+                border-radius: 1.25rem;
             }
         }
     </style>
 </head>
 <body>
     <header>
-        <h1>MCP Server Katalog</h1>
-        <p>Finde das passende Model Context Protocol (MCP) Backend für deine Anwendung. Durchsuche verifizierte Server, filtere nach Einsatzzweck, Hosting-Option und Integrationen – alles an einem Ort.</p>
-        <div class="search-wrapper">
-            <label for="search" class="sr-only">MCP Server suchen</label>
-            <input type="search" id="search" placeholder="Suche nach Servernamen, Integrationen oder Keywords…" autocomplete="off">
-            <svg fill="none" stroke-width="1.6" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="7"></circle>
-                <path d="m20 20-2.65-2.65"></path>
-            </svg>
-        </div>
+        <h1>MCP Server Catalog</h1>
+        <p>Explore curated MCP servers across collaboration, automation, and knowledge workflows. Search across the entire catalog and fine-tune the filters on the left to surface the perfect match.</p>
     </header>
 
     <main>
-        <aside>
-            <div class="filter-group" data-filter="category">
-                <h2>EINSATZZWECK</h2>
-                <label class="chip active" data-value="all">
-                    <input type="radio" name="category" value="all" checked>
-                    Alle Server
-                </label>
-                <label class="chip" data-value="productivity">
-                    <input type="radio" name="category" value="productivity">
-                    Produktivität
-                </label>
-                <label class="chip" data-value="automation">
-                    <input type="radio" name="category" value="automation">
-                    Automatisierung
-                </label>
-                <label class="chip" data-value="knowledge">
-                    <input type="radio" name="category" value="knowledge">
-                    Wissen & Recherche
-                </label>
-                <label class="chip" data-value="devtools">
-                    <input type="radio" name="category" value="devtools">
-                    Developer Tools
-                </label>
+        <section class="search-hero" role="search">
+            <div class="search-inner">
+                <label for="search" class="sr-only">Search MCP servers</label>
+                <input type="search" id="search" placeholder="Search by name, focus, mentor, or keyword" autocomplete="off">
+                <svg fill="none" stroke-width="1.6" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="m20 20-2.65-2.65"></path>
+                </svg>
             </div>
+        </section>
 
-            <div class="filter-group" data-filter="access">
-                <h2>VERFÜGBARKEIT</h2>
-                <label class="chip active" data-value="all">
-                    <input type="radio" name="access" value="all" checked>
-                    Alle Optionen
-                </label>
-                <label class="chip" data-value="open">
-                    <input type="radio" name="access" value="open">
-                    Offen
-                </label>
-                <label class="chip" data-value="invite">
-                    <input type="radio" name="access" value="invite">
-                    Invite-only
-                </label>
-                <label class="chip" data-value="self-host">
-                    <input type="radio" name="access" value="self-host">
-                    Self-Hosted
-                </label>
+        <div class="catalog">
+            <aside class="filters-panel" aria-label="Filter catalog">
+                <div class="filters-header">
+                    <h2>Filters</h2>
+                </div>
+
+                <div class="filter-group" data-filter="category" data-mode="multi">
+                    <span>Focus</span>
+                    <div class="chip-list">
+                        <span class="chip active" data-value="all">All</span>
+                        <span class="chip" data-value="productivity">Productivity</span>
+                        <span class="chip" data-value="automation">Automation</span>
+                        <span class="chip" data-value="knowledge">Knowledge</span>
+                        <span class="chip" data-value="devtools">Dev Tools</span>
+                    </div>
+                </div>
+
+                <div class="filter-group" data-filter="access" data-mode="multi">
+                    <span>Access</span>
+                    <div class="chip-list">
+                        <span class="chip active" data-value="all">Any</span>
+                        <span class="chip" data-value="open">Open</span>
+                        <span class="chip" data-value="invite">Invite-only</span>
+                        <span class="chip" data-value="self-host">Self-hosted</span>
+                    </div>
+                </div>
+
+                <div class="filter-group" data-filter="integration" data-mode="multi">
+                    <span>Integrations</span>
+                    <div class="chip-list">
+                        <span class="chip active" data-value="all">Any</span>
+                        <span class="chip" data-value="slack">Slack</span>
+                        <span class="chip" data-value="linear">Linear</span>
+                        <span class="chip" data-value="github">GitHub</span>
+                        <span class="chip" data-value="jira">Jira</span>
+                        <span class="chip" data-value="notion">Notion</span>
+                    </div>
+                </div>
+
+                <div class="range-filter">
+                    <label for="effort-range">Max setup time</label>
+                    <input type="range" id="effort-range" min="1" max="5" value="5">
+                    <span id="effort-value">5 hrs</span>
+                </div>
+            </aside>
+
+            <div class="catalog-content">
+                <div class="results-header">
+                    <p id="results-summary">Showing 0 servers</p>
+                    <select class="sort-select" id="sort">
+                        <option value="name">Sort: Name (A–Z)</option>
+                        <option value="effort">Sort: Setup time</option>
+                    </select>
+                </div>
+
+                <section class="results" aria-live="polite" aria-busy="false"></section>
             </div>
-
-            <div class="filter-group" data-filter="integration">
-                <h2>INTEGRATIONEN</h2>
-                <label class="chip active" data-value="all">
-                    <input type="radio" name="integration" value="all" checked>
-                    Alle Integrationen
-                </label>
-                <label class="chip" data-value="slack">
-                    <input type="radio" name="integration" value="slack">
-                    Slack
-                </label>
-                <label class="chip" data-value="linear">
-                    <input type="radio" name="integration" value="linear">
-                    Linear
-                </label>
-                <label class="chip" data-value="github">
-                    <input type="radio" name="integration" value="github">
-                    GitHub
-                </label>
-                <label class="chip" data-value="jira">
-                    <input type="radio" name="integration" value="jira">
-                    Jira
-                </label>
-            </div>
-        </aside>
-
-        <section class="results" aria-live="polite" aria-busy="false"></section>
+        </div>
     </main>
 
     <footer>
-        Bereit für GitHub Pages – einfach dieses Repository veröffentlichen und dein MCP Server Katalog ist live.
+        Ready for GitHub Pages – publish this repository and your MCP server catalog is live.
     </footer>
 
     <script>
         const data = [
             {
                 name: "OrbitOps",
-                description: "Operations-Cockpit für agile Teams mit Live-Synchronisierung zu Jira, Linear und Slack.",
+                description: "Mission control for agile teams with real-time sync to Jira, Linear, and Slack.",
                 category: "productivity",
                 access: "open",
                 integrations: ["slack", "linear", "jira"],
                 tags: ["Workflows", "Dashboards", "Analytics"],
+                mentor: "Brad Trawery",
+                effort: 2,
                 url: "https://orbitops.example.com"
             },
             {
                 name: "CodeDock",
-                description: "Self-hosted MCP Server für Entwicklerteams mit GitHub-, GitLab- und VS Code-Integration.",
+                description: "Self-hosted MCP server for engineering teams with GitHub, GitLab, and VS Code integrations.",
                 category: "devtools",
                 access: "self-host",
                 integrations: ["github"],
                 tags: ["CI/CD", "Repository Insights", "Pair Programming"],
+                mentor: "InsideCode CM",
+                effort: 4,
                 url: "https://codedock.example.com"
             },
             {
                 name: "AtlasQ",
-                description: "Knowledge Engine für interne Wissensdatenbanken. Indexiert Confluence, Notion und externe APIs.",
+                description: "Knowledge engine that indexes Confluence, Notion, and custom APIs for instant answers.",
                 category: "knowledge",
                 access: "invite",
-                integrations: ["jira"],
+                integrations: ["jira", "notion"],
                 tags: ["Semantic Search", "Embeddings", "KB Sync"],
+                mentor: "Juan Ma D",
+                effort: 3,
                 url: "https://atlasq.example.com"
             },
             {
                 name: "PipelinePulse",
-                description: "Automatisierung deiner Deployments mit fein-granularen Triggern für CI/CD Pipelines.",
+                description: "Automation-focused server with fine-grained triggers for CI/CD pipelines.",
                 category: "automation",
                 access: "self-host",
                 integrations: ["github"],
                 tags: ["Deployment", "Monitoring", "Alerts"],
+                mentor: "Sae Perkins",
+                effort: 5,
                 url: "https://pipelinepulse.example.com"
             },
             {
                 name: "CollabFlow",
-                description: "Kollaborations-Plattform zur Synchronisierung von Aufgaben aus Slack und Linear.",
+                description: "Collaboration hub that unifies tasks and updates from Slack and Linear.",
                 category: "productivity",
                 access: "open",
                 integrations: ["slack", "linear"],
                 tags: ["Team Collaboration", "Kanban", "AI Summaries"],
+                mentor: "Janice Carmel",
+                effort: 1,
                 url: "https://collabflow.example.com"
             },
             {
                 name: "InsightSphere",
-                description: "360° Analytics MCP für Business-Intelligence-Teams mit anpassbaren KPI-Dashboards.",
+                description: "360° analytics MCP for business intelligence teams with configurable KPI boards.",
                 category: "knowledge",
                 access: "invite",
-                integrations: ["slack"],
+                integrations: ["slack", "notion"],
                 tags: ["BI", "Data Lake", "Forecasting"],
+                mentor: "Sara Perkins",
+                effort: 3,
                 url: "https://insightsphere.example.com"
             },
             {
                 name: "SignalMesh",
-                description: "Event-basierter Automations-Server für IoT- und Produktionsprozesse.",
+                description: "Event-driven automation server for IoT and industrial workflows.",
                 category: "automation",
                 access: "self-host",
                 integrations: ["jira"],
-                tags: ["IoT", "Edge", "Rule Engine"],
+                tags: ["IoT", "Orchestration", "Edge"],
+                mentor: "Anthony Alicas",
+                effort: 4,
                 url: "https://signalmesh.example.com"
             },
             {
                 name: "NovaAssist",
-                description: "AI-gesteuerte Assistenz für Produkt- und Supportteams mit Fokus auf Wissenssynchronisierung.",
+                description: "AI assistant for product and support teams with synchronized knowledge bases.",
                 category: "productivity",
                 access: "invite",
-                integrations: ["slack", "jira"],
+                integrations: ["slack", "jira", "notion"],
                 tags: ["Customer Support", "Playbooks", "Auto Replies"],
+                mentor: "Debra Oliver",
+                effort: 2,
                 url: "https://novaassist.example.com"
+            },
+            {
+                name: "LaunchPad",
+                description: "Blueprint catalog that accelerates MCP onboarding with ready-to-run automation recipes.",
+                category: "automation",
+                access: "open",
+                integrations: ["github", "linear"],
+                tags: ["Playbooks", "Templates", "Automation"],
+                mentor: "Joseph Angie",
+                effort: 1,
+                url: "https://launchpad.example.com"
+            },
+            {
+                name: "BeaconDesk",
+                description: "Delight support teams with unified triage, live chat, and AI-assisted workflows.",
+                category: "productivity",
+                access: "open",
+                integrations: ["slack", "github"],
+                tags: ["Support", "Analytics", "Macros"],
+                mentor: "Joshua Barton",
+                effort: 2,
+                url: "https://beacondesk.example.com"
+            },
+            {
+                name: "DeepCanvas",
+                description: "Research studio that assembles knowledge from docs, code, and recordings with AI guidance.",
+                category: "knowledge",
+                access: "invite",
+                integrations: ["notion", "github"],
+                tags: ["Research", "Narratives", "Summaries"],
+                mentor: "Debra Parker",
+                effort: 4,
+                url: "https://deepcanvas.example.com"
+            },
+            {
+                name: "OpsRelay",
+                description: "Incident command center that connects alerts, responders, and runbooks instantly.",
+                category: "automation",
+                access: "self-host",
+                integrations: ["slack", "jira"],
+                tags: ["SRE", "Runbooks", "Escalations"],
+                mentor: "Anthony Alicas",
+                effort: 3,
+                url: "https://opsrelay.example.com"
             }
         ];
 
+        const filterGroups = document.querySelectorAll('[data-filter]');
         const resultsContainer = document.querySelector('.results');
-        const searchInput = document.getElementById('search');
-        const filterGroups = document.querySelectorAll('.filter-group');
+        const resultsSummary = document.querySelector('#results-summary');
+        const searchInput = document.querySelector('#search');
+        const effortRange = document.querySelector('#effort-range');
+        const effortValue = document.querySelector('#effort-value');
+        const sortSelect = document.querySelector('#sort');
 
         const activeFilters = {
-            category: 'all',
-            access: 'all',
-            integration: 'all'
+            category: new Set(),
+            access: new Set(),
+            integration: new Set(),
+            maxEffort: Number(effortRange.value),
+            query: '',
+            sort: sortSelect.value
         };
+
+        function initialsFor(name) {
+            return name
+                .split(' ')
+                .map(part => part[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase();
+        }
+
+        function labelForCategory(category) {
+            return {
+                productivity: 'Productivity',
+                automation: 'Automation',
+                knowledge: 'Knowledge',
+                devtools: 'Dev Tools'
+            }[category] ?? 'General';
+        }
+
+        function labelForAccess(access) {
+            return {
+                open: 'Open access',
+                invite: 'Invite-only',
+                'self-host': 'Self-hosted'
+            }[access] ?? 'Available';
+        }
+
+        function labelForIntegration(integration) {
+            return {
+                slack: 'Slack',
+                linear: 'Linear',
+                github: 'GitHub',
+                jira: 'Jira',
+                notion: 'Notion'
+            }[integration] ?? integration;
+        }
+
+        function updateEffortLabel() {
+            const hours = activeFilters.maxEffort;
+            effortValue.textContent = `${hours} hr${hours === 1 ? '' : 's'}`;
+        }
+
+        function updateSummary(count) {
+            resultsSummary.textContent = `Showing ${count} ${count === 1 ? 'server' : 'servers'}`;
+        }
 
         function renderResults(items) {
             resultsContainer.innerHTML = '';
@@ -470,10 +652,11 @@
             if (!items.length) {
                 resultsContainer.innerHTML = `
                     <div class="empty-state">
-                        <h3>Keine Treffer gefunden</h3>
-                        <p>Probiere es mit anderen Filtern oder einem neuen Suchbegriff.</p>
+                        <h3>No matches found</h3>
+                        <p>Try widening the filters or searching with a different keyword.</p>
                     </div>
                 `;
+                updateSummary(0);
                 return;
             }
 
@@ -482,110 +665,125 @@
             items.forEach(item => {
                 const card = document.createElement('article');
                 card.className = 'card';
+
                 card.innerHTML = `
                     <div class="card-header">
-                        <h3>${item.name}</h3>
-                        <span class="badge">${labelForCategory(item.category)}</span>
+                        <div class="avatar" aria-hidden="true">${initialsFor(item.name)}</div>
+                        <div>
+                            <h3>${item.name}</h3>
+                            <div class="meta">
+                                <span>${labelForCategory(item.category)}</span>
+                                <span>${labelForAccess(item.access)}</span>
+                            </div>
+                        </div>
                     </div>
                     <p>${item.description}</p>
                     <div class="meta">
-                        <span>${labelForAccess(item.access)}</span>
                         ${item.integrations.map(int => `<span>${labelForIntegration(int)}</span>`).join('')}
                     </div>
                     <div class="meta">
                         ${item.tags.map(tag => `<span>#${tag}</span>`).join('')}
                     </div>
-                    <a href="${item.url}" target="_blank" rel="noopener">
-                        Zum Server
-                        <svg fill="none" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path d="M7 17 17 7"></path>
-                            <path d="M8 7h9v9"></path>
-                        </svg>
-                    </a>
+                    <div class="card-footer">
+                        <small>Guide: ${item.mentor} · Setup: ${item.effort} hr${item.effort === 1 ? '' : 's'}</small>
+                        <a href="${item.url}" target="_blank" rel="noopener">Explore</a>
+                    </div>
                 `;
+
                 fragment.appendChild(card);
             });
 
             resultsContainer.appendChild(fragment);
-        }
-
-        function labelForCategory(category) {
-            const map = {
-                productivity: 'Produktivität',
-                automation: 'Automatisierung',
-                knowledge: 'Wissen & Recherche',
-                devtools: 'Developer Tools'
-            };
-            return map[category] ?? 'Allgemein';
-        }
-
-        function labelForAccess(access) {
-            const map = {
-                open: 'Offen',
-                invite: 'Invite-only',
-                'self-host': 'Self-Hosted'
-            };
-            return map[access] ?? 'Verfügbar';
-        }
-
-        function labelForIntegration(integration) {
-            const map = {
-                slack: 'Slack',
-                linear: 'Linear',
-                github: 'GitHub',
-                jira: 'Jira'
-            };
-            return map[integration] ?? integration;
+            updateSummary(items.length);
         }
 
         function applyFilters() {
-            const query = searchInput.value.trim().toLowerCase();
+            const query = activeFilters.query.trim().toLowerCase();
 
-            const filtered = data.filter(item => {
+            let filtered = data.filter(item => {
                 const matchesQuery = !query || [
                     item.name,
                     item.description,
+                    item.mentor,
                     labelForCategory(item.category),
                     labelForAccess(item.access),
                     ...item.integrations.map(labelForIntegration),
                     ...item.tags
                 ].some(text => text.toLowerCase().includes(query));
 
-                const matchesCategory = activeFilters.category === 'all' || item.category === activeFilters.category;
-                const matchesAccess = activeFilters.access === 'all' || item.access === activeFilters.access;
-                const matchesIntegration = activeFilters.integration === 'all' || item.integrations.includes(activeFilters.integration);
+                const categoryMatch = activeFilters.category.size === 0 || activeFilters.category.has(item.category);
+                const accessMatch = activeFilters.access.size === 0 || activeFilters.access.has(item.access);
+                const integrationMatch = activeFilters.integration.size === 0 || item.integrations.some(int => activeFilters.integration.has(int));
+                const effortMatch = item.effort <= activeFilters.maxEffort;
 
-                return matchesQuery && matchesCategory && matchesAccess && matchesIntegration;
+                return matchesQuery && categoryMatch && accessMatch && integrationMatch && effortMatch;
+            });
+
+            filtered = filtered.sort((a, b) => {
+                switch (activeFilters.sort) {
+                    case 'effort':
+                        return a.effort - b.effort || a.name.localeCompare(b.name);
+                    default:
+                        return a.name.localeCompare(b.name);
+                }
             });
 
             renderResults(filtered);
         }
 
         searchInput.addEventListener('input', () => {
+            activeFilters.query = searchInput.value;
+            applyFilters();
+        });
+
+        effortRange.addEventListener('input', () => {
+            activeFilters.maxEffort = Number(effortRange.value);
+            updateEffortLabel();
+            applyFilters();
+        });
+
+        sortSelect.addEventListener('change', () => {
+            activeFilters.sort = sortSelect.value;
             applyFilters();
         });
 
         filterGroups.forEach(group => {
-            const chips = group.querySelectorAll('.chip');
+            const mode = group.dataset.mode;
+            const key = group.dataset.filter;
+            const chips = Array.from(group.querySelectorAll('.chip'));
+
             chips.forEach(chip => {
                 chip.addEventListener('click', () => {
-                    chips.forEach(c => c.classList.remove('active'));
-                    chip.classList.add('active');
-
-                    const filterType = group.dataset.filter;
                     const value = chip.dataset.value;
-                    activeFilters[filterType] = value;
 
-                    group.querySelectorAll('input[type="radio"]').forEach(input => {
-                        input.checked = input.value === value;
-                    });
+                    if (mode === 'multi') {
+                        if (value === 'all') {
+                            chips.forEach(c => c.classList.remove('active'));
+                            chip.classList.add('active');
+                            activeFilters[key].clear();
+                        } else {
+                            chip.classList.toggle('active');
+                            group.querySelector('.chip[data-value="all"]').classList.remove('active');
+
+                            if (chip.classList.contains('active')) {
+                                activeFilters[key].add(value);
+                            } else {
+                                activeFilters[key].delete(value);
+                            }
+
+                            if (activeFilters[key].size === 0) {
+                                const allChip = group.querySelector('.chip[data-value="all"]');
+                                allChip.classList.add('active');
+                            }
+                        }
+                    }
 
                     applyFilters();
                 });
             });
         });
 
-        // Initial render
+        updateEffortLabel();
         renderResults(data);
     </script>
 </body>
